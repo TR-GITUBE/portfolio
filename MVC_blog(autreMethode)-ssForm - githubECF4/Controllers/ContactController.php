@@ -6,12 +6,6 @@ use App\Core\Validator;
 
 /**
  * Contrôleur de la page Contact .
- *
- * Il est instancié automatiquement par le routeur (Core/Router.php)
- * lorsque l'URL contient : index.php?controller=contact&action=index
- * Le routeur construit le nom de la classe à partir de $_GET['controller']
- * ("contact" -> "App\Controllers\ContactController") puis appelle
- * la méthode correspondant à $_GET['action'] (ici "index").
  */
 class ContactController extends Controller
 {
@@ -25,13 +19,13 @@ class ContactController extends Controller
         $data = [
             'erreur'  => '', // message d'erreur si le formulaire est mal rempli
             'success' => '', // message de confirmation après un envoi réussi
-            'nom'     => '', // on mémorise la saisie de l'utilisateur
+            'nom'     => '', // mémorise la saisie de l'utilisateur
             'email'   => '', // pour ne pas lui faire retaper son message
             'sujet'   => '', // en cas d'erreur de validation
             'message' => '',
         ];
 
-        // On ne traite le formulaire que si des données ont été envoyées en POST
+        //  traite le formulaire que si des données ont été envoyées en POST
         if (!empty($_POST)) {
 
             // Le contrôleur parent (Controllers/Controller.php) a déjà sécurisé
@@ -58,7 +52,7 @@ class ContactController extends Controller
                 // Formulaire incomplet ou email invalide : on prépare un message d'erreur
                 $data['erreur'] = "Le formulaire n'a pas été correctement rempli. Vérifiez que tous les champs sont complétés et que l'adresse email est valide.";
 
-                // On conserve la saisie pour l'afficher de nouveau dans le formulaire
+                // conserve la saisie pour l'afficher de nouveau dans le formulaire
                 $data['nom']     = $nom;
                 $data['email']   = $email;
                 $data['sujet']   = $sujet;
@@ -66,7 +60,7 @@ class ContactController extends Controller
             }
         }
 
-        // On affiche la vue Views/contact/index.php en lui transmettant le tableau $data
+        // affiche la vue Views/contact/index.php en lui transmettant le tableau $data
         // (la méthode render() du contrôleur parent transforme chaque clé du tableau en variable)
         $this->render('contact/index', $data);
     }
