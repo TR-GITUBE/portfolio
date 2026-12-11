@@ -1,0 +1,4 @@
+# Fichiers exclus du contexte de construction de l'image Docker.
+# .git : l'historique Git n'a rien à faire dans l'image
+#        (alourdit le build et peut exposer des informations sensibles).
+.git

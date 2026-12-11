@@ -17,8 +17,17 @@ class DbConnect
 
     public function __construct()
     {
+        // Paramètres de connexion : on lit les variables d'environnement si elles
+        // sont définies (nécessaire en conteneur Docker : le serveur MySQL s'appelle
+        // "db", pas "localhost" — voir docker-compose.yml), sinon on garde les
+        // constantes par défaut (usage local, hors Docker).
+        $server   = getenv('DB_HOST') ?: self::SERVER;
+        $user     = getenv('DB_USER') ?: self::USER;
+        $password = getenv('DB_PASSWORD') ?: self::PASSWORD;
+        $base     = getenv('DB_NAME') ?: self::BASE;
+
         try {
-            $this->connection = new PDO('mysql:host=' . self::SERVER . ';dbname=' . self::BASE, self::USER, self::PASSWORD);
+            $this->connection = new PDO('mysql:host=' . $server . ';dbname=' . $base, $user, $password);
 
             // Activation des erreurs PDO
             $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

@@ -22,6 +22,11 @@ L'objectif de cet ECF est de :
 | `Views/contact/index.php` | Ajout | Vue de la page contact : coordonnées personnalisées + formulaire (nom, email, sujet, message) |
 | `Views/base.php` | Modification | Ajout du lien « Contact » dans la barre de navigation |
 | `README.md` | Ajout | Documentation des modifications et du déploiement |
+| `Dockerfile` | Ajout | Image Docker de l'application (PHP 8 + Apache) |
+| `docker-compose.yml` | Ajout | Orchestration des services web + base de données |
+| `init.sql` | Ajout | Création de la table `creation` au premier démarrage de MySQL |
+| `.dockerignore` | Ajout | Exclusions du contexte de construction (`.git`) |
+| `Core/DbConnect.php` | Modification | Paramètres de connexion à la base lisibles via variables d'environnement (obligatoire en conteneur) |
 
 ## Fonctionnement de la page contact (architecture MVC)
 
@@ -50,6 +55,22 @@ hébergeant la base `coursportfolio` (voir `Core/DbConnect.php`).
 
 ## Dockerisation
 
-(Sera complétée à l'étape dockerisation du projet : Dockerfile, docker-compose.yml
-et publication de l'image sur Docker Hub.)
+L'application est dockerisée avec deux services :
+
+- **web** : image construite depuis le `Dockerfile` (PHP 8.2 + Apache,
+  extension `pdo_mysql`, racine du site = `public/`) ;
+- **db** : serveur MySQL 8, base `coursportfolio` et table `creation`
+  créées automatiquement au premier démarrage via `init.sql`.
+
+Construction et lancement :
+
+```bash
+docker compose up --build
+```
+
+- Application : http://localhost:8080
+- Arrêt des conteneurs : `docker compose down`
+
+Le détail complet (étapes de construction, exécution, déploiement) figure dans
+le document `Processus_Dockerisation.md` fourni avec les livrables.
 

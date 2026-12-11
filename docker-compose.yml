@@ -1,0 +1,43 @@
+# =====================================================================
+# docker-compose.yml de l'application portfolio (ECF3)
+# Définit l'ensemble des services nécessaires à l'application :
+#   - web : l'application PHP/Apache (construite depuis le Dockerfile)
+#   - db  : le serveur de base de données MySQL
+# =====================================================================
+
+services:
+
+  # ---- Service applicatif : PHP 8 + Apache ---------------------------
+  web:
+    build: .                       # construit'image à partir du Dockerfile du dossier courant
+    container_name: portfolio-web  # nom fixe du conteneur 
+    ports:
+      - "8080:80"                  #  le site est visible sur http://localhost:8080
+    environment:                   # variables lues par Core/DbConnect.php (getenv)
+      DB_HOST: db                  # "db" = nom du service MySQL ci-dessous : Docker fournit un DNS interne,
+                                   # le conteneur web joint la base via ce nom (pas "localhost" !)
+      DB_USER: portfolio           # utilisateur applicatif créé par le service db
+      DB_PASSWORD: portfolio
+      DB_NAME: coursportfolio     # nom de la base créée au premier démarrage de MySQL
+    depends_on:                    # indique que web a besoin de db
+      - db                         # (docker démarre db avant web ; 
+
+  # ---- Service base de données : MySQL ------------------------------
+  db:
+    image: mysql:8.0               # image officielle MySQL, version figée
+    container_name: portfolio-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root        # mot de passe du compte administrateur "root"
+      MYSQL_DATABASE: coursportfolio   # base créée automatiquement au premier démarrage
+      MYSQL_USER: portfolio            # compte applicatif (droits limités à la base ci-dessus)
+      MYSQL_PASSWORD: portfolio
+    volumes:
+      # Volume nommé : les données survivent à l'arrêt ou à la suppression du container
+      - db_data:/var/lib/mysql
+      # Script SQL exécuté automatiquement par MySQL au PREMIER démarrage
+      # (création de la table "creation" utilisée par l'application).
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+# Déclaration du volume nommé utilisé par le service db
+volumes:
+  db_data:
